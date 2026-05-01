@@ -1,0 +1,301 @@
+Refined Version (Production Specification)
+Use Supabase as the only database layer. All reads/writes must go through Supabase (no local DB, no file-based storage).
+
+1) Database
+
+
+Drop all existing data; keep schema unchanged.
+
+
+Recreate tables and seed with provided data.
+
+
+Enforce:
+
+
+FK constraints
+
+
+timestamps (created_at, updated_at)
+
+
+status fields (upcoming, completed)
+
+
+
+
+All operations must be real-time (Supabase subscriptions).
+
+
+
+2) Coordinator Interface (Major Redesign)
+
+
+Remove sidebar link clutter.
+
+
+After login → show event list (card/stack view):
+
+
+Event name, date, department, category, status
+
+
+Clear separation: Completed vs Upcoming
+
+
+
+
+Event Behavior
+
+
+Completed events
+
+
+“Results” button → enabled
+
+
+Coordinator can edit winners, scores
+
+
+
+
+Upcoming events
+
+
+“Results” button → disabled (blurred, non-clickable)
+
+
+
+
+Event Creation
+
+
+Must allow multiple competitions per event
+
+
+After creation:
+
+
+Generate unique shareable link
+
+
+Copy button → used for participant registration
+
+
+
+
+
+3) Participant Flow
+
+
+User opens shared link → registers
+
+
+Data is instantly stored in Supabase
+
+
+No intermediate storage
+
+
+Real-time reflection in coordinator dashboard
+
+
+
+4) Data Tables (Coordinator View)
+
+
+View participants per event:
+
+
+Name
+
+
+Department
+
+
+Type (Internal/External)
+
+
+
+
+Table must be live-synced from DB
+
+
+
+5) Organizer / Admin Dashboard (Full Redesign)
+Top Section
+
+
+Replace current stats UI with modern “futuristic” cards
+
+
+Total events
+
+
+Total participants
+
+
+Internal vs External ratio
+
+
+Category distribution
+
+
+
+
+Analytics
+
+
+Add 6-month trend graph
+
+
+Events count over time
+
+
+Participation growth
+
+
+
+
+Must pull data directly from Supabase (no static data)
+
+
+
+6) Event Visualization (Scroll Section)
+
+
+Vertical stacked layout (like Jupyter Notebook cells)
+
+
+Each event = expandable block
+
+
+On click → show:
+
+
+Date
+
+
+Participants count
+
+
+Winners
+
+
+Category
+
+
+Department
+
+
+
+
+
+7) Student View
+
+
+Show only:
+
+
+Completed events
+
+
+“View Results” option
+
+
+
+
+On click → display:
+
+
+Winners
+
+
+Rankings
+
+
+
+
+No admin/coordinator controls visible
+
+
+
+8) Remove Unnecessary Features
+
+
+Completely remove:
+
+
+Excel upload
+
+
+CSV import
+
+
+Any file-based input system
+
+
+
+
+
+9) Data Integrity Rules
+
+
+Every input → direct DB write
+
+
+No dummy/frontend-only state
+
+
+Analytics must be:
+
+
+Accurate
+
+
+Query-driven
+
+
+Real-time
+
+
+
+
+
+10) UX Constraints
+
+
+Minimal UI (no extra elements)
+
+
+Clear navigation
+
+
+Strict role-based visibility:
+
+
+Admin
+
+
+Coordinator
+
+
+Student
+
+
+
+
+
+Bottom Line
+
+
+Single source of truth: Supabase
+
+
+No redundant UI
+
+
+No static analytics
+
+
+Real-time, clean, role-based system

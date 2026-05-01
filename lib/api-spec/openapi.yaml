@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: College Event Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: analytics
+    description: Dashboard analytics
+  - name: events
+    description: Event management
+  - name: competitions
+    description: Competitions within events
+  - name: participants
+    description: Participant management
+  - name: registrations
+    description: Event registrations
+  - name: results
+    description: Event results
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +37,384 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analytics:
+    get:
+      operationId: getAnalytics
+      tags: [analytics]
+      summary: Get admin analytics dashboard data
+      responses:
+        "200":
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsData"
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List all events
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Draft, Published, Ongoing, Completed]
+        - name: school_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create an event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/{eventId}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Get event by ID
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Event details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateEvent
+      tags: [events]
+      summary: Update event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEventRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/token/{token}:
+    get:
+      operationId: getEventByToken
+      tags: [events]
+      summary: Get event by registration token (public shareable link)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Event details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /events/{eventId}/competitions:
+    get:
+      operationId: listCompetitions
+      tags: [competitions]
+      summary: List competitions for an event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of competitions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Competition"
+    post:
+      operationId: createCompetition
+      tags: [competitions]
+      summary: Add a competition to an event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCompetitionRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Competition"
+
+  /events/{eventId}/competitions/{competitionId}:
+    patch:
+      operationId: updateCompetition
+      tags: [competitions]
+      summary: Update a competition
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: competitionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCompetitionRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Competition"
+    delete:
+      operationId: deleteCompetition
+      tags: [competitions]
+      summary: Delete a competition
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: competitionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /events/{eventId}/participants:
+    get:
+      operationId: listEventParticipants
+      tags: [registrations]
+      summary: List participants for an event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Participants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EventParticipant"
+
+  /events/{eventId}/results:
+    get:
+      operationId: listEventResults
+      tags: [results]
+      summary: List results for an event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EventResult"
+    post:
+      operationId: createEventResult
+      tags: [results]
+      summary: Add a result for an event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateResultRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventResult"
+
+  /register/{token}:
+    post:
+      operationId: registerForEvent
+      tags: [registrations]
+      summary: Register as participant via shareable link
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterParticipantRequest"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationResponse"
+        "404":
+          description: Event not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /schools:
+    get:
+      operationId: listSchools
+      tags: [events]
+      summary: List all schools/departments
+      responses:
+        "200":
+          description: Schools
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/School"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [events]
+      summary: List all event categories
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +425,415 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    LoginRequest:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [admin, coordinator, student]
+        id:
+          type: string
+        password:
+          type: string
+      required:
+        - role
+        - id
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        role:
+          type: string
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            email:
+              type: string
+      required:
+        - success
+        - role
+
+    AnalyticsData:
+      type: object
+      properties:
+        metrics:
+          type: object
+          properties:
+            totalEvents:
+              type: integer
+            totalParticipants:
+              type: integer
+            internalParticipants:
+              type: integer
+            externalParticipants:
+              type: integer
+            activeCoordinators:
+              type: integer
+            completedEvents:
+              type: integer
+            upcomingEvents:
+              type: integer
+          required:
+            - totalEvents
+            - totalParticipants
+            - internalParticipants
+            - externalParticipants
+            - activeCoordinators
+            - completedEvents
+            - upcomingEvents
+        eventsPerSchool:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              count:
+                type: integer
+            required: [name, count]
+        eventsPerCategory:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              count:
+                type: integer
+            required: [name, count]
+        participantSplit:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              value:
+                type: integer
+            required: [name, value]
+        monthlyTrends:
+          type: array
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+              events:
+                type: integer
+              participants:
+                type: integer
+            required: [month, events, participants]
+        leaderboard:
+          type: array
+          items:
+            type: object
+            properties:
+              rank:
+                type: integer
+              name:
+                type: string
+              event:
+                type: string
+              type:
+                type: string
+              score:
+                type: number
+              prize:
+                type: number
+            required: [rank, name, event, type, score, prize]
+        recentEvents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Event"
+      required:
+        - metrics
+        - eventsPerSchool
+        - eventsPerCategory
+        - participantSplit
+        - monthlyTrends
+        - leaderboard
+        - recentEvents
+
+    School:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required: [id, name]
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required: [id, name]
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        festName:
+          type: string
+        schoolId:
+          type: integer
+        schoolName:
+          type: string
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        eventDate:
+          type: string
+        venue:
+          type: string
+        isCompetition:
+          type: boolean
+        status:
+          type: string
+        registrationToken:
+          type: string
+        participantCount:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, name, eventDate, status, isCompetition]
+
+    EventDetail:
+      allOf:
+        - $ref: "#/components/schemas/Event"
+        - type: object
+          properties:
+            competitions:
+              type: array
+              items:
+                $ref: "#/components/schemas/Competition"
+            participants:
+              type: array
+              items:
+                $ref: "#/components/schemas/EventParticipant"
+
+    CreateEventRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        festName:
+          type: string
+        schoolId:
+          type: integer
+        categoryId:
+          type: integer
+        eventDate:
+          type: string
+        venue:
+          type: string
+        isCompetition:
+          type: boolean
+        description:
+          type: string
+        registrationDeadline:
+          type: string
+        competitions:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateCompetitionRequest"
+      required: [name, eventDate, categoryId, isCompetition]
+
+    UpdateEventRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        festName:
+          type: string
+        schoolId:
+          type: integer
+        categoryId:
+          type: integer
+        eventDate:
+          type: string
+        venue:
+          type: string
+        isCompetition:
+          type: boolean
+        status:
+          type: string
+        description:
+          type: string
+
+    Competition:
+      type: object
+      properties:
+        id:
+          type: integer
+        eventId:
+          type: integer
+        name:
+          type: string
+        participationMode:
+          type: string
+        maxTeamSize:
+          type: integer
+        prize1st:
+          type: number
+        prize2nd:
+          type: number
+        prize3rd:
+          type: number
+        participantCount:
+          type: integer
+      required: [id, eventId, name]
+
+    CreateCompetitionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        participationMode:
+          type: string
+          enum: [Solo, Group]
+        maxTeamSize:
+          type: integer
+        prize1st:
+          type: number
+        prize2nd:
+          type: number
+        prize3rd:
+          type: number
+      required: [name]
+
+    UpdateCompetitionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        participationMode:
+          type: string
+        maxTeamSize:
+          type: integer
+        prize1st:
+          type: number
+        prize2nd:
+          type: number
+        prize3rd:
+          type: number
+
+    EventParticipant:
+      type: object
+      properties:
+        id:
+          type: integer
+        participantId:
+          type: integer
+        name:
+          type: string
+        rollNumber:
+          type: string
+        schoolName:
+          type: string
+        participantType:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        registeredAt:
+          type: string
+      required: [id, name, participantType]
+
+    RegisterParticipantRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        rollNumber:
+          type: string
+        participantType:
+          type: string
+          enum: [internal, external]
+        email:
+          type: string
+        phone:
+          type: string
+        schoolId:
+          type: integer
+      required: [name, email, participantType]
+
+    RegistrationResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        participantId:
+          type: integer
+        eventName:
+          type: string
+        message:
+          type: string
+      required: [success, message]
+
+    EventResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        eventId:
+          type: integer
+        participantId:
+          type: integer
+        participantName:
+          type: string
+        teamId:
+          type: integer
+        teamName:
+          type: string
+        position:
+          type: string
+        score:
+          type: number
+        prizeAmount:
+          type: number
+        resultStatus:
+          type: string
+      required: [id, eventId, position]
+
+    CreateResultRequest:
+      type: object
+      properties:
+        participantId:
+          type: integer
+        teamId:
+          type: integer
+        position:
+          type: string
+        score:
+          type: number
+        prizeAmount:
+          type: number
+      required: [position]
